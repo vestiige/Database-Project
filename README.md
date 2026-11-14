@@ -1,6 +1,7 @@
 # Database Project
 ## Requirements
 - PostgreSQL database (local or cloud)
+  - Even for cloud, install the Command Line Tools at a minimum
 - Python 3.10 or later
 
 ## Setup
@@ -14,4 +15,4 @@
 Run `python setup/create_tables.py` and check your database to make sure the tables were created. Prints nothing on success.
 
 ## Load Data
-Work in progress...
+Run `python setup/load_data.py` and check your database to make sure data was inserted. Prints the command output.

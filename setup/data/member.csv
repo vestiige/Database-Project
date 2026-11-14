@@ -1,0 +1,4 @@
+user_id,email,username,password_hash
+1,admin@example.com,admin,a
+2,support@example.com,support,b
+3,user@example.com,user1,c
