@@ -1,0 +1,6 @@
+argon2-cffi
+fastapi[standard]
+psycopg[binary,pool]
+pydantic
+pyjwt
+python-dotenv
