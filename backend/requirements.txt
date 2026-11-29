@@ -1,4 +1,5 @@
 argon2-cffi
+email-validator
 fastapi[standard]
 psycopg[binary,pool]
 pydantic
