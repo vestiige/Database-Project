@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Submit Ticket</title>
+    </head>
+    <body>
+        <header>
+            <h1>Submit Ticket</h1>
+        </header>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="submit_ticket.html">Submit Ticket</a>
+            <a href="view_ticket.html">View Tickets</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+
+        <main>
+            <form id="ticket_form">
+                <label for="category">Category:</label>
+                <select name="category" id="category_select">
+                    <option value="" selected >--Please choose an option--</option>
+                    <option value="billing">Billing</option>
+                    <option value="techsupport">Tech Support</option>
+                </select>
+                <br>
+                <label for="priority">Priortiy:</label>
+                <select name="priority" id="priority_select">
+                    <option value="">--Please choose an option--</option>
+                    <option value="low" selected >Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option> 
+                </select>
+                <br>
+                <label for="description">Description:</label>
+                <br>
+                <textarea id="description" name="description" rows="6" cols="40" placeholder="Describe the issue in detail."></textarea>
+                <br>
+                <button type="submit">Submit Ticket</button>
+                <button type="reset">Reset</button>
+                <p id="ticket_message" aria-live="polite"></p>
+            </form>   
+        </main>   
+        <script src="static/js/submit_ticket.js"></script>  
+    </body>
+</html>

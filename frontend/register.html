@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Create Account</title>
+    </head>
+    <body>
+        <header>
+            <h1>Create Account</h1>
+        </header>
+
+        <nav>
+            <a href="index.html">Home</a>
+        </nav>
+
+        <form id="register_form">
+            <label for="email">Email:</label>
+            <input type="text" id="email" name="email" placeholder="Enter your email" required>
+            <br>
+            <label for="createun">Create Username:</label>
+            <input type="text" id="createun" name="username" placeholder="Create a username" required>
+            <br>
+            <label for="createpw">Create Password:</label>
+            <input type="password" id="createpw" name="password" placeholder="Create a password" required>
+            <br>
+            <label for="confirmpw">Re-enter Password:</label>
+            <input type="password" id="confirmpw" name="confirm_password" placeholder="Re-enter password" required>
+            <br>
+            <button type="submit">Submit</button>
+            <button type="reset">Reset</button>
+            <p id="register_message" aria-live="polite"></p>
+        </form>
+
+        <main>
+            <a href="login.html">Already have an account? Login here.</a>
+        </main>
+        <script src="static/js/register.js"></script>
+    </body>
+</html>

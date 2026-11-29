@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>View Ticket</title>
+    </head>
+    <body>
+        <header>
+            <h1>View Ticket</h1>
+        </header>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="submit_ticket.html">Submit Ticket</a>
+            <a href="view_ticket.html">View Tickets</a>
+            <a href="customer_dashboard.html">Dashboard</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+        <main>
+            <section id="ticket_details">
+                <h2>Ticket Information</h2>
+                <p>
+                    <strong>Ticket ID:</strong>
+                    <span id="ticket_id"></span>
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    <span id="ticket_category"></span>
+                </p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    <span id="ticket_priority"></span>
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span id="ticket_status"></span>
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    <span id="ticket_description"></span>
+                </p>
+            </section>
+
+            <section id="staff_controls" hidden>
+                <h2>Staff Controls</h2>
+
+                <label for="priority">Change Priority:</label>
+                <select id="priority" name="priority">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+
+                <br>
+
+                <label for="status">Change Status:</label>
+                <select id="status" name="status">
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="closed">Closed</option>
+                </select>
+
+                <button type="button" id="update_ticket">Update Ticket</button>
+                <button type="button" id="add_manager">Add My Manager</button>
+            </section>
+
+            <section id="ticket_messages">
+                <h2>Messages</h2>
+                <div id="message_list">
+                    <p>Messages will appear here.</p>
+                </div>
+
+                <form id="message_form">
+                    <label for="message">Add a Message:</label>
+                    <br>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="4"
+                        cols="40"
+                        maxlength="500"
+                        placeholder="Enter your message..."
+                    ></textarea>
+                    <br>
+
+                    <button type="submit">Send Message</button>
+                </form>
+
+                <p id="message_status" aria-live="polite"></p>
+            </section>
+        </main>
+        <script src="static/js/view_ticket.js"></script>
+    </body>
+</html>

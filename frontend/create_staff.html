@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Create Staff Account</title>
+    </head>
+
+    <body>
+        <header>
+            <h1>Create Staff Account</h1>
+        </header>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="admin_dashboard.html">Admin Dashboard</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+
+        <main>
+            <form id="create_staff_form">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" placeholder="Create a username" required>
+                <br>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Enter employee email" required>
+                <br>
+
+                <label for="password">Temporary Password:</label>
+                <input type="password" id="password" name="password" placeholder="Create a temporary password" required>
+                <br>
+
+                <label for="department">Department:</label>
+                <select id="department" name="department_id" required>
+                    <option value="">Select a department</option>
+                    <option value="techsupport">Tech Support</option>
+                    <option value="hr">Human Resources</option>
+                    <option value="admin">Admin</option>
+                    </option>
+                </select>
+                <br>
+
+                <label for="role">Role:</label>
+                <select id="role" name="role_id" required>
+                    <option value="">Select a role</option>
+                    <option value="customer_support">Customer Support</option>
+                    <option value="administrator">Administrator</option>
+                </select>
+                <br>
+
+                <label for="manager">Manager:</label>
+                <select id="manager" name="manager_id">
+                    <option value="">No Manager</option>
+                </select>
+                <br>
+
+                <button type="submit">Create Staff Account</button>
+                <button type="reset">Reset</button>
+                <p id="staff_message" aria-live="polite"></p>
+                
+            </form>
+        </main>
+        <script src="static/js/create_staff.js"></script>
+    </body>
+</html>
