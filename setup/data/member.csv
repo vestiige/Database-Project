@@ -1,4 +1,4 @@
 user_id,email,username,password_hash
-1,admin@example.com,admin,a
-2,support@example.com,support,b
-3,user@example.com,user1,c
+1,admin@example.com,admin,"$argon2id$v=19$m=32000,t=3,p=4$ejBudlhqdXJWbnk3bjg1Tw$01Buext7K6JpZysdeaviVL59cqQxl51TMN4afWsM05Y"
+2,support@example.com,support,"$argon2id$v=19$m=32000,t=3,p=4$RjJ2TWJBMFU3dXV5NVR4Tg$bSTeiixNa/y56JtHYpysARImEjHxCJvb3uIXQJPValU"
+3,user@example.com,user1,"$argon2id$v=19$m=32000,t=3,p=4$M2RVNzBPZVJpNlBlbnVpbg$XCYAEyQ/kzPkb915aNI3+pLY2rKdfuAQEhcN9f2RPyo"
