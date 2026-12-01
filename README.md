@@ -11,7 +11,7 @@
 4. In `.env`, add a line with `JWT_SECRET="secret_key"`. Replace `secret_key` with any key from https://jwtsecretkeygenerator.com/
 
 ## Create Tables, Load Data, and Drop Tables
-Run `setup/main.py` and choose the option you want.
+Run `setup/main.py` and choose the option you want. The password for all the default accounts is set to their username. For example, the password for the "admin" account is "admin".
 
 ### pip
 ```bash
