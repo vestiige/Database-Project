@@ -12,9 +12,9 @@
         <nav>
             <a href="index.html">Home</a>
             <a href="submit_ticket.html">Submit Ticket</a>
-            <a href="view_ticket.html">View Tickets</a>
-            <a href="customer_dashboard.html">Dashboard</a>
+            <a href="#" onclick="goToDashboard(); return false;">Dashboard</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
         <main>
             <section id="ticket_details">
@@ -61,7 +61,7 @@
                 <label for="status">Change Status:</label>
                 <select id="status" name="status">
                     <option value="open">Open</option>
-                    <option value="in_progress">In Progress</option>
+                    <option value="in progress">In Progress</option>
                     <option value="closed">Closed</option>
                 </select>
 
@@ -96,6 +96,9 @@
             </section>
         </main>
         <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
         <script src="static/js/view_ticket.js"></script>
     </body>
 </html>

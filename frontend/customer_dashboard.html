@@ -13,39 +13,37 @@
             <a href="index.html">Home</a>
             <a href="submit_ticket.html">Submit Ticket</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
 
         <main>
             <section>
                 <h2>Ticket Summary</h2>
+
                 <div id="total_tickets">
-                    <h3>Total Tickets</h3>
-                    <p>0</p>
-                </div>
-            </section>
-            
-            <section>
-                <h3>Open Tickets</h3>
-                <div id="open_ticket_list">
-                    <p>0</p>
+                    <h3>Total Tickets: <span id="total_count">0</span></h3>
                 </div>
             </section>
 
             <section>
-                <h3>In Progress Tickets</h3>
-                <div id="in_progress_ticket_list">
-                    <p>0</p>
-                </div>
+                <h3>Open Tickets: <span id="open_count">0</span></h3>
+                <div id="open_ticket_list"></div>
             </section>
 
             <section>
-                <h3>Closed Tickets</h3>
-                <div id="closed_ticket_list">
-                    <p>0</p>
-                </div>
+                <h3>In Progress Tickets: <span id="in_progress_count">0</span></h3>
+                <div id="in_progress_ticket_list"></div>
+            </section>
+
+            <section>
+                <h3>Closed Tickets: <span id="closed_count">0</span></h3>
+                <div id="closed_ticket_list"></div>
             </section>
         </main>
         <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
         <script src="static/js/customer_dashboard.js"></script>
     </body>
 </html>

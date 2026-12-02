@@ -13,23 +13,24 @@
         <nav>
             <a href="index.html">Home</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
 
         <main>
             <section>
                 <h3>Total Tickets</h3>
-                <div id="total_tickets">                    
+                <div id="total_tickets">
                     <p>0</p>
                 </div>
             </section>
-            
+
             <section>
                 <h3>Open Tickets</h3>
                 <div id="open_tickets">
                     <p>0</p>
                 </div>
-            </section>  
-            
+            </section>
+
             <section>
                 <h3>In Progress Tickets</h3>
                 <div id="in_progress_tickets">
@@ -52,10 +53,15 @@
 
             <section>
                 <h2>All Tickets</h2>
-                <div id="all_ticket_list"></div>
+                <div id="all_ticket_list">
+                    <p>Tickets will appear here.</p>
+                </div>
             </section>
         </main>
         <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
         <script src="static/js/admin_dashboard.js"></script>
     </body>
 </html>

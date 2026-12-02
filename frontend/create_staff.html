@@ -12,8 +12,9 @@
 
         <nav>
             <a href="index.html">Home</a>
-            <a href="admin_dashboard.html">Admin Dashboard</a>
+            <a href="#" onclick="goToDashboard(); return false;">Dashboard</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
 
         <main>
@@ -33,13 +34,9 @@
                 <label for="department">Department:</label>
                 <select id="department" name="department_id" required>
                     <option value="">Select a department</option>
-                    <option value="techsupport">Tech Support</option>
-                    <option value="hr">Human Resources</option>
-                    <option value="admin">Admin</option>
-                    </option>
+                    <option value="1">Tech Support</option>
                 </select>
                 <br>
-
                 <label for="role">Role:</label>
                 <select id="role" name="role_id" required>
                     <option value="">Select a role</option>
@@ -57,10 +54,13 @@
                 <button type="submit">Create Staff Account</button>
                 <button type="reset">Reset</button>
                 <p id="staff_message" aria-live="polite"></p>
-                
+
             </form>
         </main>
         <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
         <script src="static/js/create_staff.js"></script>
     </body>
 </html>
