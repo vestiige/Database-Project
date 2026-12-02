@@ -24,6 +24,8 @@ class ChangePasswordInput(BaseModel):
 
 class CreateTicketInput(BaseModel):
     category: str = Field(min_length=1, max_length=50)
+    priority: str = "medium"
+    description: str = Field(min_length=1, max_length=2000)
 
 
 class SendMessageInput(BaseModel):
@@ -43,3 +45,5 @@ class CreateStaffInput(BaseModel):
     username: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=8, max_length=64)
     department_id: int
+    role: str
+    manager_id: int | None = None
