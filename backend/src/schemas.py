@@ -47,3 +47,24 @@ class CreateStaffInput(BaseModel):
     department_id: int
     role: str
     manager_id: int | None = None
+
+
+# the Update* inputs below are partial: a field left out stays unchanged
+class UpdateProfileInput(BaseModel):
+    email: EmailStr | None = Field(default=None, max_length=254)
+    username: str | None = Field(default=None, min_length=1, max_length=50)
+
+
+class CreateDepartmentInput(BaseModel):
+    department_name: str = Field(min_length=1, max_length=100)
+    manager_id: int | None = None
+
+
+class UpdateDepartmentInput(BaseModel):
+    department_name: str | None = Field(default=None, min_length=1, max_length=100)
+    manager_id: int | None = None
+
+
+class UpdateStaffInput(BaseModel):
+    department_id: int | None = None
+    reports_to: int | None = None
