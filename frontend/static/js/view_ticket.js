@@ -94,6 +94,32 @@ async function loadTicket() {
 }
 
 
+async function updateMessages() {
+    if (!ticketIdFromUrl)
+        return;
+  
+    try {
+        const wasAtBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 100);
+        const messages = await apiRequest(`/api/tickets/${ticketIdFromUrl}/messages`);
+        
+        displayMessages(messages);
+        
+        if (wasAtBottom) {
+            requestAnimationFrame(() => {
+                window.scrollTo({
+                    top: document.documentElement.scrollHeight,
+                    behavior: "instant"
+                });
+            });
+        }
+    } catch (error) {
+        console.error("Unable to refresh messages:", error);
+    }
+}
+
+updateMessages();
+let refreshTimer = setInterval(updateMessages, 5000)
+
 // Message submission
 messageForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -131,11 +157,7 @@ messageForm.addEventListener("submit", async function(event) {
         messageInput.value = "";
 
         // Reload messages from the database
-        const messages = await apiRequest(
-            `/api/tickets/${ticketIdFromUrl}/messages`
-        );
-
-        displayMessages(messages);
+        updateMessages();
 
         messageStatus.textContent = "Message sent successfully.";
 
