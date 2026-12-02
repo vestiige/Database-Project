@@ -6,6 +6,7 @@ import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg_pool import AsyncConnectionPool
+from fastapi.middleware.cors import CORSMiddleware
 
 import security
 from config import DATABASE_URL
@@ -63,7 +64,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5500"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/test_connection", status_code=200)
 async def test_connection(request: Request):
@@ -152,9 +159,27 @@ async def get_profile(request: Request, user_id: UserId):
     async with request.app.state.db_pool.connection() as conn, conn.cursor() as cur:
         await cur.execute(
             """
-            SELECT m.user_id, m.email, m.username, d.department_id, d.department_name, manager.user_id, manager.username
-            FROM Member m LEFT JOIN Staff s
+            SELECT
+                m.user_id,
+                m.email,
+                m.username,
+                CASE
+                    WHEN a.user_id IS NOT NULL THEN 'administrator'
+                    WHEN s.user_id IS NOT NULL THEN 'customer_support'
+                    WHEN c.user_id IS NOT NULL THEN 'customer'
+                    ELSE 'unknown'
+                END AS role,
+                d.department_id,
+                d.department_name,
+                manager.user_id,
+                manager.username
+            FROM Member m
+            LEFT JOIN Customer c
+                ON m.user_id = c.user_id
+            LEFT JOIN Staff s
                 ON m.user_id = s.user_id
+            LEFT JOIN Administrator a
+                ON m.user_id = a.user_id
             LEFT JOIN Department d
                 ON s.department_id = d.department_id
             LEFT JOIN Member manager
@@ -166,36 +191,32 @@ async def get_profile(request: Request, user_id: UserId):
         row = await cur.fetchone()
 
     if row is None:
-        raise HTTPException(status_code=401, detail="Account not found")
+        raise HTTPException(status_code=404, detail="Account not found")
 
-    department = None  # department is null for non-staff
+    department = None
 
-    # if department_id is not none
-    if row[3] is not None:
-        manager = (
-            None  # manager is null for staff whose department does not have a manager
-        )
+    if row[4] is not None:
+        manager = None
 
-        # if manager id is not none
-        if row[5] is not None:
+        if row[6] is not None:
             manager = {
-                "user_id": row[5],  # manager.user_id
-                "username": row[6],  # manager.username
+                "user_id": row[6],
+                "username": row[7],
             }
 
         department = {
-            "department_id": row[3],  # d.department_id
-            "department_name": row[4],  # d.department_name
+            "department_id": row[4],
+            "department_name": row[5],
             "manager": manager,
         }
 
     return {
-        "user_id": row[0],  # m.user_id
-        "email": row[1],  # m.email
-        "username": row[2],  # m.username
+        "user_id": row[0],
+        "email": row[1],
+        "username": row[2],
+        "role": row[3],
         "department": department,
     }
-
 
 @app.patch("/api/profile/change_password", status_code=200)
 async def change_password(
@@ -264,24 +285,50 @@ async def list_customer_tickets(
 
 @app.post("/api/customer/tickets", status_code=201)
 async def create_ticket(request: Request, input: CreateTicketInput, user_id: UserId):
+    # Validate priority
+    if input.priority not in ("low", "medium", "high", "critical"):
+        raise HTTPException(status_code=422, detail="Invalid priority")
+
     async with (
         request.app.state.db_pool.connection() as conn,
         conn.transaction(),
         conn.cursor() as cur,
     ):
-        # only customers can open tickets (staff cannot, by design)
-        await cur.execute("SELECT 1 FROM Customer WHERE user_id = %s", (user_id,))
-        if await cur.fetchone() is None:
-            raise HTTPException(status_code=403, detail="Only customers can create tickets")
-
-        # status/priority use the table defaults ('open'/'medium')
+        # Make sure the user is a customer
         await cur.execute(
-            "INSERT INTO Ticket (category, customer_id) VALUES (%s, %s) RETURNING ticket_id",
-            (input.category, user_id),
+            "SELECT 1 FROM Customer WHERE user_id = %s",
+            (user_id,),
+        )
+        if await cur.fetchone() is None:
+            raise HTTPException(
+                status_code=403,
+                detail="Only customers can create tickets",
+            )
+
+        # Create the ticket
+        await cur.execute(
+            """
+            INSERT INTO Ticket (category, priority, customer_id)
+            VALUES (%s, %s, %s)
+            RETURNING ticket_id
+            """,
+            (input.category, input.priority, user_id),
         )
         ticket_id = (await cur.fetchone())[0]
 
-    return {"ticket_id": ticket_id}
+        # Save the initial description as a message
+        await cur.execute(
+            """
+            INSERT INTO Message (ticket_id, content, sender_id)
+            VALUES (%s, %s, %s)
+            """,
+            (ticket_id, input.description, user_id),
+        )
+
+    return {
+        "ticket_id": ticket_id,
+        "detail": "Ticket created successfully",
+    }
 
 
 @app.get("/api/staff/tickets", status_code=200)
@@ -362,11 +409,24 @@ async def get_ticket(ticket_id: int, request: Request, user_id: UserId):
         if row is None:
             raise HTTPException(status_code=404, detail="Ticket not found")
 
-        # viewable by the owning customer or any staff member
+        # Viewable by the owning customer, staff, or administrator
         if row[7] != user_id:
-            await cur.execute("SELECT 1 FROM Staff WHERE user_id = %s", (user_id,))
-            if await cur.fetchone() is None:
-                raise HTTPException(status_code=403, detail="Not allowed to view this ticket")
+            await cur.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM Staff WHERE user_id = %s
+                ) OR EXISTS (
+                    SELECT 1 FROM Administrator WHERE user_id = %s
+                )
+                """,
+                (user_id, user_id),
+            )
+
+            if not (await cur.fetchone())[0]:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Not allowed to view this ticket",
+                )
 
     return {
         "ticket_id": row[0],
@@ -386,17 +446,24 @@ async def list_ticket_messages(ticket_id: int, request: Request, user_id: UserId
         await cur.execute(
             """
             SELECT t.customer_id,
-                   EXISTS (SELECT 1 FROM AssignedTo a
-                           WHERE a.ticket_id = t.ticket_id AND a.support_id = %s)
-            FROM Ticket t WHERE t.ticket_id = %s
+                EXISTS (
+                    SELECT 1 FROM AssignedTo a
+                    WHERE a.ticket_id = t.ticket_id AND a.support_id = %s
+                ),
+                EXISTS (
+                    SELECT 1 FROM Administrator a
+                    WHERE a.user_id = %s
+                )
+            FROM Ticket t
+            WHERE t.ticket_id = %s
             """,
-            (user_id, ticket_id),
+            (user_id, user_id, ticket_id),
         )
         row = await cur.fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail="Ticket not found")
-        if row[0] != user_id and not row[1]:
-            raise HTTPException(status_code=403, detail="Not part of this ticket")
+        if row[0] != user_id and not row[1] and not row[2]:
+            raise HTTPException(status_code=403, detail="Not part of this ticket",)
 
         # messages oldest-first, with the sender's username for display
         await cur.execute(
@@ -435,19 +502,30 @@ async def send_ticket_message(
         await cur.execute(
             """
             SELECT t.status, t.customer_id,
-                   EXISTS (SELECT 1 FROM AssignedTo a
-                           WHERE a.ticket_id = t.ticket_id AND a.support_id = %s)
-            FROM Ticket t WHERE t.ticket_id = %s
+                EXISTS (
+                    SELECT 1 FROM AssignedTo a
+                    WHERE a.ticket_id = t.ticket_id AND a.support_id = %s
+                ),
+                EXISTS (
+                    SELECT 1 FROM Administrator a
+                    WHERE a.user_id = %s
+                )
+            FROM Ticket t
+            WHERE t.ticket_id = %s
             """,
-            (user_id, ticket_id),
+            (user_id, user_id, ticket_id),
         )
         row = await cur.fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail="Ticket not found")
 
-        status, customer_id, assigned = row
-        if customer_id != user_id and not assigned:
-            raise HTTPException(status_code=403, detail="Not part of this ticket")
+        status, customer_id, assigned, is_admin = row
+
+        if customer_id != user_id and not assigned and not is_admin:
+            raise HTTPException(
+                status_code=403,
+                detail="Not part of this ticket",
+            )
         # no new messages on a closed ticket
         if status == "closed":
             raise HTTPException(status_code=403, detail="Ticket is closed")
@@ -470,13 +548,25 @@ async def change_ticket_priority(
         conn.transaction(),
         conn.cursor() as cur,
     ):
-        # only a staff member assigned to the ticket can change it
+        # Only assigned staff or administrators can change priority
         await cur.execute(
-            "SELECT 1 FROM AssignedTo WHERE ticket_id = %s AND support_id = %s",
-            (ticket_id, user_id),
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM AssignedTo
+                WHERE ticket_id = %s AND support_id = %s
+            ) OR EXISTS (
+                SELECT 1 FROM Administrator
+                WHERE user_id = %s
+            )
+            """,
+            (ticket_id, user_id, user_id),
         )
-        if await cur.fetchone() is None:
-            raise HTTPException(status_code=403, detail="Must be assigned to this ticket")
+
+        if not (await cur.fetchone())[0]:
+            raise HTTPException(
+                status_code=403,
+                detail="Must be assigned to this ticket",
+            )
 
         await cur.execute(
             "UPDATE Ticket SET priority = %s, updated_at = LOCALTIMESTAMP WHERE ticket_id = %s",
@@ -495,12 +585,25 @@ async def change_ticket_status(
         conn.transaction(),
         conn.cursor() as cur,
     ):
+        # Only assigned staff or administrators can change priority
         await cur.execute(
-            "SELECT 1 FROM AssignedTo WHERE ticket_id = %s AND support_id = %s",
-            (ticket_id, user_id),
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM AssignedTo
+                WHERE ticket_id = %s AND support_id = %s
+            ) OR EXISTS (
+                SELECT 1 FROM Administrator
+                WHERE user_id = %s
+            )
+            """,
+            (ticket_id, user_id, user_id),
         )
-        if await cur.fetchone() is None:
-            raise HTTPException(status_code=403, detail="Must be assigned to this ticket")
+
+        if not (await cur.fetchone())[0]:
+            raise HTTPException(
+                status_code=403,
+                detail="Must be assigned to this ticket",
+            )
 
         # closed_at must be set iff status is 'closed' (enforced by a table CHECK)
         await cur.execute(
@@ -619,6 +722,9 @@ async def create_staff_member(
     if not email:
         raise HTTPException(status_code=422, detail="Email cannot be blank")
 
+    if input.role not in ("customer_support", "administrator"):
+        raise HTTPException(status_code=422, detail="Invalid staff role")
+
     password_hash = await security.hash_password(input.password)
 
     try:
@@ -627,28 +733,62 @@ async def create_staff_member(
             conn.transaction(),
             conn.cursor() as cur,
         ):
-            await cur.execute("SELECT 1 FROM Administrator WHERE user_id = %s", (user_id,))
-            if await cur.fetchone() is None:
-                raise HTTPException(status_code=403, detail="Only admins can create staff")
-
-            # new staff is a support agent so they can be assigned to tickets
+            # Verify that the current user is an administrator
             await cur.execute(
-                "INSERT INTO Member (email, username, password_hash) VALUES (%s, %s, %s) RETURNING user_id",
+                "SELECT 1 FROM Administrator WHERE user_id = %s",
+                (user_id,)
+            )
+            if await cur.fetchone() is None:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Only admins can create staff"
+                )
+
+            # Create the member account
+            await cur.execute(
+                """
+                INSERT INTO Member (email, username, password_hash)
+                VALUES (%s, %s, %s)
+                RETURNING user_id
+                """,
                 (email, username, password_hash),
             )
             new_id = (await cur.fetchone())[0]
+
+            # Add the user to Staff
             await cur.execute(
-                "INSERT INTO Staff (user_id, department_id) VALUES (%s, %s)",
-                (new_id, input.department_id),
+                """INSERT INTO Staff (user_id, department_id, reports_to)
+                VALUES (%s, %s, %s)""",
+                (new_id, input.department_id, input.manager_id),
             )
-            await cur.execute("INSERT INTO CustomerSupport (user_id) VALUES (%s)", (new_id,))
+
+            # Add the appropriate role
+            if input.role == "customer_support":
+                await cur.execute(
+                    "INSERT INTO CustomerSupport (user_id) VALUES (%s)",
+                    (new_id,)
+                )
+            else:
+                await cur.execute(
+                    "INSERT INTO Administrator (user_id) VALUES (%s)",
+                    (new_id,)
+                )
 
     except psycopg.errors.UniqueViolation:
-        raise HTTPException(status_code=409, detail="Email or username is already registered")
+        raise HTTPException(
+            status_code=409,
+            detail="Email or username is already registered"
+        )
     except psycopg.errors.ForeignKeyViolation:
-        raise HTTPException(status_code=422, detail="Department does not exist")
+        raise HTTPException(
+            status_code=422,
+            detail="Department does not exist"
+        )
 
-    return {"user_id": new_id}
+    return {
+        "user_id": new_id,
+        "role": input.role
+    }
 
 
 @app.get("/api/admin/ticket-counts", status_code=200)
@@ -666,3 +806,83 @@ async def get_ticket_counts(request: Request, user_id: UserId):
     for status_value, count in rows:
         counts[status_value] = count
     return counts
+
+@app.get("/api/admin/tickets", status_code=200)
+async def list_all_tickets(request: Request, user_id: UserId):
+    async with request.app.state.db_pool.connection() as conn, conn.cursor() as cur:
+
+        # Verify that the user is an administrator
+        await cur.execute(
+            "SELECT 1 FROM Administrator WHERE user_id = %s",
+            (user_id,)
+        )
+
+        if await cur.fetchone() is None:
+            raise HTTPException(status_code=403, detail="Admins only")
+
+        # Retrieve all tickets
+        await cur.execute(
+            """
+            SELECT
+                t.ticket_id,
+                t.category,
+                t.priority,
+                t.status,
+                t.created_at,
+                t.updated_at
+            FROM Ticket t
+            ORDER BY t.created_at DESC
+            """
+        )
+
+        rows = await cur.fetchall()
+
+    return [
+        {
+            "ticket_id": row[0],
+            "category": row[1],
+            "priority": row[2],
+            "status": row[3],
+            "created_at": row[4].isoformat(),
+            "updated_at": row[5].isoformat(),
+        }
+        for row in rows
+    ]
+
+@app.get("/api/admin/managers", status_code=200)
+async def list_managers(request: Request, user_id: UserId):
+    async with request.app.state.db_pool.connection() as conn, conn.cursor() as cur:
+
+        # Check admin access
+        await cur.execute(
+            "SELECT 1 FROM Administrator WHERE user_id = %s",
+            (user_id,)
+        )
+
+        if await cur.fetchone() is None:
+            raise HTTPException(status_code=403, detail="Admins only")
+
+        # Get department managers
+        await cur.execute(
+            """
+            SELECT
+                s.user_id,
+                m.username,
+                d.department_name
+            FROM Department d
+            JOIN Staff s ON s.user_id = d.manager_id
+            JOIN Member m ON m.user_id = s.user_id
+            ORDER BY m.username
+            """
+        )
+
+        rows = await cur.fetchall()
+
+    return [
+        {
+            "user_id": row[0],
+            "username": row[1],
+            "department": row[2]
+        }
+        for row in rows
+    ]
