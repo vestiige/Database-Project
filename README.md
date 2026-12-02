@@ -38,3 +38,11 @@ uvicorn main:app --app-dir backend/src --reload --log-level warning
 ```bash
 uv --directory backend run uvicorn main:app --app-dir src --reload --log-level warning
 ```
+
+## Frontend setup
+After getting the backend running, open a new terminal, navigate to the root directory, and run this command: 
+```bash
+python3 -m http.server 5500 --directory frontend
+```
+
+Once you get the frontend running, go to `http://localhost:5500/index.html` in your browser. 
