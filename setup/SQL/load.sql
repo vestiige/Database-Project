@@ -6,7 +6,7 @@ BEGIN;
 
 \copy Member(user_id, email, username, password_hash) FROM 'setup/data/member.csv' WITH (FORMAT csv, HEADER true, NULL '')
 \copy Customer(user_id) FROM 'setup/data/customer.csv' WITH (FORMAT csv, HEADER true, NULL '')
-\copy Staff(user_id, department_id) FROM 'setup/data/staff.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy Staff(user_id, department_id, reports_to) FROM 'setup/data/staff.csv' WITH (FORMAT csv, HEADER true, NULL '')
 \copy CustomerSupport(user_id) FROM 'setup/data/customersupport.csv' WITH (FORMAT csv, HEADER true, NULL '')
 \copy Administrator(user_id) FROM 'setup/data/administrator.csv' WITH (FORMAT csv, HEADER true, NULL '')
 \copy Department(department_id, department_name, manager_id) FROM 'setup/data/department.csv' WITH (FORMAT csv, HEADER true, NULL '')
