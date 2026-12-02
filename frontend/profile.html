@@ -12,8 +12,9 @@
         <nav>
             <a href="index.html">Home</a>
             <a href="submit_ticket.html">Submit Ticket</a>
-            <a href="view_ticket.html">View Tickets</a>
+            <a href="#" onclick="goToDashboard(); return false;">Dashboard</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
 
         <main>
@@ -59,6 +60,10 @@
 
             <a href="change_password.html">Change Password</a>
         </main>
-        <script src="static/js/profile.js"></script>        
+        <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
+        <script src="static/js/profile.js"></script>
     </body>
 </html>
