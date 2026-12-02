@@ -23,7 +23,12 @@ CREATE TABLE IF NOT EXISTS Staff (
         ON DELETE CASCADE
         ON UPDATE CASCADE
         DEFERRABLE INITIALLY DEFERRED,
-    department_id INT NOT NULL -- foreign key set after Department table created
+    department_id INT NOT NULL, -- foreign key set after Department table created
+    reports_to INT DEFAULT NULL
+        REFERENCES Staff(user_id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+        DEFERRABLE INITIALLY DEFERRED
 );
 
 CREATE TABLE IF NOT EXISTS CustomerSupport (
