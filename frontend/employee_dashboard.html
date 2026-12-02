@@ -11,38 +11,17 @@
 
         <nav>
             <a href="index.html">Home</a>
-            <a href="view_ticket.html">View Tickets</a>
             <a href="profile.html">Profile</a>
+            <button type="button" onclick="logout()">Logout</button>
         </nav>
 
         <main>
             <section>
                 <h2>Ticket Summary</h2>
-                <div id="total_tickets">
-                    <h3>Total Tickets</h3>
-                    <p>0</p>
-                </div>
-            </section>
-            
-            <section>
-                <h3>Open Tickets</h3>
-                <div id="open_ticket_list">
-                    <p>0</p>
-                </div>
-            </section>
-
-            <section>
-                <h3>In Progress Tickets</h3>
-                <div id="in_progress_ticket_list">
-                    <p>0</p>
-                </div>
-            </section>
-
-            <section>
-                <h3>Closed Tickets</h3>
-                <div id="closed_ticket_list">
-                    <p>0</p>
-                </div>
+                <p>Total Tickets: <span id="total_count">0</span></p>
+                <p>Open Tickets: <span id="open_count">0</span></p>
+                <p>In Progress Tickets: <span id="in_progress_count">0</span></p>
+                <p>Closed Tickets: <span id="closed_count">0</span></p>
             </section>
 
             <section>
@@ -55,16 +34,21 @@
             <section>
                 <h2>My Closed Tickets</h2>
                 <div id="closed_tickets">
-                    <p>Your assigned tickets will appear here.</p>
+                    <p>Your closed tickets will appear here.</p>
                 </div>
             </section>
 
             <section>
                 <h2>Available Tickets</h2>
-                <p>Find open or in progress tickets that you can join.</p>
-                <a href="join_ticket.html">View Available Tickets</a>
+                <div id="available_ticket_list">
+                    <p>Available tickets will appear here.</p>
+                </div>
             </section>
         </main>
-        <script src="static/js/employee_dashboard.js"></script>     
+        <script src="static/js/api.js"></script>
+        <script>
+            requireAuth();
+        </script>
+        <script src="static/js/employee_dashboard.js"></script>
     </body>
 </html>
