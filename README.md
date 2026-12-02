@@ -45,4 +45,4 @@ After getting the backend running, open a new terminal, navigate to the root dir
 python3 -m http.server 5500 --directory frontend
 ```
 
-Once you get the frontend running, go to `http://localhost:5500/index.html` in your browser. 
+Once you get the frontend running, go to http://localhost:5500/index.html in your browser. 
