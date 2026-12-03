@@ -47,16 +47,24 @@ function displayMessages(messages) {
     messages.forEach((message, index) => {
         const article = document.createElement("article");
 
+        const header = document.createElement("div");
+        header.className = "message-header";
+        
         const sender = document.createElement("h4");
+        sender.className = "message-sender";
         sender.textContent = message.sender_username;
-
-        const dateTime = document.createElement("p");
+        
+        const dateTime = document.createElement("time");
+        dateTime.className = "message-date";
+        dateTime.dateTime = message.created_at;
         dateTime.textContent = new Date(message.created_at).toLocaleString();
-
+        
+        header.append(sender, dateTime);
+        
         const content = document.createElement("p");
         content.textContent = message.content;
-
-        article.append(sender, dateTime, content);
+        
+        article.append(header, content);
 
         // Keep the original ticket description intact. Users can manage their
         // later messages, but the first message is displayed as the description.
@@ -95,11 +103,6 @@ function updateMessageAvailability() {
         : "";
 }
 
-async function loadMessages() {
-    const messages = await apiRequest(`/api/tickets/${ticketIdFromUrl}/messages`);
-    displayMessages(messages);
-}
-
 async function loadTicket() {
     if (!ticketIdFromUrl) {
         messageStatus.textContent = "No ticket ID was provided.";
@@ -114,13 +117,34 @@ async function loadTicket() {
 
         currentTicket = ticket;
         displayTicket(ticket);
-        displayMessages(messages);
+        updateMessages();
         updateMessageAvailability();
     } catch (error) {
         console.error("Unable to load ticket:", error);
         messageStatus.textContent = `Unable to load ticket: ${error.message}`;
     }
 }
+
+async function updateMessages() {
+    if (!ticketIdFromUrl)
+        return;
+  
+    try {
+        const wasAtBottom = (messageList.scrollTop + messageList.clientHeight >= messageList.scrollHeight - 100);
+        const messages = await apiRequest(`/api/tickets/${ticketIdFromUrl}/messages`);
+        
+        displayMessages(messages);
+        
+        if (wasAtBottom) {
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+    } catch (error) {
+        console.error("Unable to refresh messages:", error);
+    }
+}
+
+updateMessages();
+let refreshTimer = setInterval(updateMessages, 5000)
 
 async function loadUserProfile() {
     try {
@@ -156,7 +180,7 @@ async function editMessage(message) {
                 body: JSON.stringify({ content })
             }
         );
-        await loadMessages();
+        await updateMessages();
         messageStatus.textContent = result.detail;
     } catch (error) {
         messageStatus.textContent = `Unable to edit message: ${error.message}`;
@@ -172,7 +196,7 @@ async function removeMessage(message) {
             `/api/tickets/${ticketIdFromUrl}/messages/${message.message_id}`,
             { method: "DELETE" }
         );
-        await loadMessages();
+        await updateMessages();
         messageStatus.textContent = result.detail;
     } catch (error) {
         messageStatus.textContent = `Unable to delete message: ${error.message}`;
@@ -207,7 +231,7 @@ messageForm.addEventListener("submit", async function(event) {
         });
 
         messageInput.value = "";
-        await loadMessages();
+        await updateMessages();
         messageStatus.textContent = "Message sent successfully.";
     } catch (error) {
         messageStatus.textContent = `Unable to send message: ${error.message}`;
