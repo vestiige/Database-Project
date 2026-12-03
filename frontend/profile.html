@@ -57,6 +57,20 @@
                 </p>
             </section>
 
+            <section>
+                <h2>Edit Account Information</h2>
+                <form id="profile_form">
+                    <label for="edit_username">Username:</label>
+                    <input type="text" id="edit_username" name="username" required maxlength="50">
+                    <br>
+                    <label for="edit_email">Email:</label>
+                    <input type="email" id="edit_email" name="email" required maxlength="254">
+                    <br>
+                    <button type="submit">Save Profile</button>
+                    <p id="profile_message" aria-live="polite"></p>
+                </form>
+            </section>
+
             <a href="change_password.html">Change Password</a>
         </main>
         <script src="static/js/api.js"></script>
