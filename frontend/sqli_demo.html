@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>SQL Injection Demo</title>
+        <link rel="stylesheet" href="static/css/sqli_demo.css">
+    </head>
+    <body>
+        <header>
+            <h1>SQL Injection Demo (Assignment 5)</h1>
+        </header>
+
+        <nav>
+            <a href="index.html">Home</a>
+        </nav>
+
+        <main>
+            <p>
+                Both forms below search tickets by <strong>customer username</strong>,
+                <strong>category</strong> and <strong>status</strong>. Normally a ticket must match all three.
+                Part (a) builds its SQL by pasting the typed text into the query, so it can be attacked.
+                Part (b) is the same search written as a prepared statement.
+            </p>
+
+            <section>
+                <h2>Try an example</h2>
+                <p>Pick one to fill in <em>both</em> forms, then press Search on each one and compare.</p>
+                <div id="example_buttons"></div>
+                <p id="example_description" aria-live="polite"></p>
+            </section>
+
+            <div class="forms">
+                <section class="panel vulnerable">
+                    <h2>Part (a): Vulnerable search</h2>
+                    <p>SQL is built by string concatenation.</p>
+                    <form id="vulnerable_form" autocomplete="off">
+                        <label for="vulnerable_username">Username:</label>
+                        <input type="text" id="vulnerable_username" required>
+
+                        <label for="vulnerable_category">Category:</label>
+                        <input type="text" id="vulnerable_category" required>
+
+                        <label for="vulnerable_status">Status:</label>
+                        <input type="text" id="vulnerable_status" required>
+
+                        <button type="submit">Search</button>
+                        <button type="reset">Reset</button>
+                    </form>
+
+                    <h3>SQL sent to the database</h3>
+                    <p><small>Highlighted text is what you typed.</small></p>
+                    <pre id="vulnerable_query">(nothing yet)</pre>
+                    <p id="vulnerable_error" class="error"></p>
+                    <div id="vulnerable_results"></div>
+                </section>
+
+                <section class="panel safe">
+                    <h2>Part (b): Prepared statement</h2>
+                    <p>SQL template and data are sent separately.</p>
+                    <form id="safe_form" autocomplete="off">
+                        <label for="safe_username">Username:</label>
+                        <input type="text" id="safe_username" required>
+
+                        <label for="safe_category">Category:</label>
+                        <input type="text" id="safe_category" required>
+
+                        <label for="safe_status">Status:</label>
+                        <input type="text" id="safe_status" required>
+
+                        <button type="submit">Search</button>
+                        <button type="reset">Reset</button>
+                    </form>
+
+                    <h3>Prepared statement template</h3>
+                    <p><small>The %s placeholders are filled in by the database as plain data.</small></p>
+                    <pre id="safe_query">(nothing yet)</pre>
+                    <h3>Data sent separately</h3>
+                    <pre id="safe_params">(nothing yet)</pre>
+                    <p id="safe_error" class="error"></p>
+                    <div id="safe_results"></div>
+                </section>
+            </div>
+        </main>
+
+        <script src="static/js/api.js"></script>
+        <script src="static/js/sqli_demo.js"></script>
+    </body>
+</html>

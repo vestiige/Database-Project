@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import security
 from config import DATABASE_URL
 from schemas import *
+from sqli_demo import router as sqli_demo_router
 
 bearer_scheme = HTTPBearer(auto_error=False)
 Credentials = Annotated[
@@ -141,6 +142,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Assignment 5: SQL injection demo (vulnerable + prepared statement versions)
+app.include_router(sqli_demo_router)
 
 @app.get("/test_connection", status_code=200)
 async def test_connection(request: Request):

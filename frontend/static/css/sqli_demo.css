@@ -1,0 +1,154 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #333;
+    background: #f5f5f5;
+}
+
+header {
+    padding: 16px;
+    background: #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 16px;
+    background: #eee;
+}
+
+nav a {
+    color: #333;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    width: 100%;
+    max-width: 1400px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 18px 24px 24px;
+}
+
+main > p,
+main > section {
+    margin: 0 0 18px;
+}
+
+main section {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ddd;
+}
+
+main h2 {
+    margin-top: 0;
+}
+
+.forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.panel {
+    min-width: 0;
+    border-width: 2px;
+}
+
+.vulnerable {
+    border-color: #c0392b;
+}
+
+.safe {
+    border-color: #2e7d32;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+main button {
+    margin: 14px 8px 0 0;
+    padding: 8px 14px;
+    border: 1px solid #bbb;
+    background: #eee;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+main button:hover {
+    background: #ddd;
+}
+
+#example_buttons button {
+    margin: 0 8px 8px 0;
+}
+
+pre {
+    margin: 0;
+    padding: 10px;
+    background: #f5f5f5;
+    border: 1px solid #eee;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+mark {
+    background: #ffd54f;
+    font-weight: bold;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+
+th {
+    background: #eee;
+}
+
+.error {
+    color: #9c1f00;
+    font-weight: bold;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+    .forms {
+        grid-template-columns: 1fr;
+    }
+}
