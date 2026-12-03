@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff and Department Management</title>
+    <link rel="stylesheet" href="static/css/admin_dashboard.css">
+</head>
+<body>
+    <header><h1>Staff and Department Management</h1></header>
+    <nav>
+        <a href="#" onclick="goToDashboard(); return false;">Dashboard</a>
+        <a href="profile.html">Profile</a>
+        <button type="button" onclick="logout()">Logout</button>
+    </nav>
+
+    <main>
+        <section>
+            <h2>Create Department</h2>
+            <form id="create_department_form">
+                <label for="new_department_name">Department name:</label>
+                <input id="new_department_name" maxlength="100" required>
+                <br>
+                <label for="new_department_manager">Manager user ID (optional):</label>
+                <input id="new_department_manager" type="number" min="1">
+                <p>Enter the user ID of an existing staff member, or leave blank.</p>
+                <button type="submit">Create Department</button>
+                <p id="create_department_message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Update Department</h2>
+            <form id="update_department_form">
+                <label for="edit_department_id">Department ID:</label>
+                <input id="edit_department_id" type="number" min="1" required>
+                <br>
+                <label for="edit_department_name">New department name (optional):</label>
+                <input id="edit_department_name" maxlength="100">
+                <br>
+                <label for="edit_department_manager">New manager user ID (optional):</label>
+                <input id="edit_department_manager" type="number" min="1">
+                <p>Leave a field blank to keep its current value. The current API cannot clear an assigned manager.</p>
+                <button type="submit">Update Department</button>
+                <p id="update_department_message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Delete Department</h2>
+            <form id="delete_department_form">
+                <label for="delete_department_id">Department ID:</label>
+                <input id="delete_department_id" type="number" min="1" required>
+                <button type="submit">Delete Department</button>
+                <p>Departments that still have staff assigned cannot be deleted.</p>
+                <p id="delete_department_message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Update Staff Member</h2>
+            <form id="update_staff_form">
+                <label for="edit_staff_id">Staff user ID:</label>
+                <input id="edit_staff_id" type="number" min="1" required>
+                <br>
+                <label for="edit_staff_department">New department (optional):</label>
+                <select id="edit_staff_department">
+                    <option value="">Keep current department</option>
+                </select>
+                <br>
+                <label for="edit_staff_manager">New reports-to user ID (optional):</label>
+                <input id="edit_staff_manager" type="number" min="1">
+                <p>Leave fields blank to keep their current values. The API does not currently support clearing reports-to.</p>
+                <button type="submit">Update Staff Member</button>
+                <p id="update_staff_message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Delete Staff Member</h2>
+            <form id="delete_staff_form">
+                <label for="delete_staff_id">Staff user ID:</label>
+                <input id="delete_staff_id" type="number" min="1" required>
+                <button type="submit">Delete Staff Member</button>
+                <p>Staff who have posted messages cannot be deleted. You also cannot delete your own account.</p>
+                <p id="delete_staff_message" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section>
+            <h2>Current Department Managers</h2>
+            <div id="manager_list">Loading managers...</div>
+        </section>
+
+        <section>
+            <h2>Current Departments</h2>
+            <button type="button" id="refresh_departments">Refresh Departments</button>
+            <div id="department_list">Loading departments...</div>
+        </section>
+    </main>
+
+    <script src="static/js/api.js"></script>
+    <script>requireAuth();</script>
+    <script src="static/js/admin_management.js"></script>
+</body>
+</html>
