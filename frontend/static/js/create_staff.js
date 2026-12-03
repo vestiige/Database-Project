@@ -1,27 +1,50 @@
 const staffForm = document.getElementById("create_staff_form");
 const staffMessage = document.getElementById("staff_message");
 const managerSelect = document.getElementById("manager");
+const departmentSelect = document.getElementById("department");
 
-// Get managers and put them in dropdown menu
-async function loadManagers() {
+async function loadDepartments() {
     try {
-        const managers = await apiRequest("/api/admin/managers");
+        const departments = await apiRequest("/api/departments");
+        departmentSelect.replaceChildren(new Option("Select a department", ""));
 
-        console.log("Managers:", managers);
-
-        managers.forEach(manager => {
-            const option = document.createElement("option");
-            option.value = manager.user_id;
-            option.textContent = `${manager.username} (${manager.department})`;
-            managerSelect.appendChild(option);
+        departments.forEach(department => {
+            departmentSelect.add(new Option(
+                department.department_name,
+                department.department_id
+            ));
         });
 
+        if (departments.length === 0) {
+            departmentSelect.replaceChildren(new Option("No departments available", ""));
+        }
     } catch (error) {
-        console.error("Unable to load managers:", error);
+        departmentSelect.replaceChildren(new Option("Unable to load departments", ""));
+        staffMessage.textContent = `Unable to load departments: ${error.message}`;
     }
 }
 
-loadManagers();
+async function loadManagers() {
+    try {
+        const managers = await apiRequest("/api/admin/managers");
+        managerSelect.replaceChildren(new Option("No Manager", ""));
+
+        managers.forEach(manager => {
+            managerSelect.add(new Option(
+                `${manager.username} (${manager.department})`,
+                manager.user_id
+            ));
+        });
+    } catch (error) {
+        staffMessage.textContent = `Unable to load managers: ${error.message}`;
+    }
+}
+
+async function initializeStaffForm() {
+    await Promise.all([loadDepartments(), loadManagers()]);
+}
+
+initializeStaffForm();
 
 staffForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -30,26 +53,24 @@ staffForm.addEventListener("submit", async function(event) {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const role = document.getElementById("role").value;
-    const departmentId = document.getElementById("department").value;
+    const departmentId = departmentSelect.value;
+    const managerId = managerSelect.value;
 
     if (!username || !email || !password || !role || !departmentId) {
-        staffMessage.textContent = "Please complete all fields.";
+        staffMessage.textContent = "Please complete all required fields.";
         return;
     }
 
     if (password.length < 8 || password.length > 64) {
-        staffMessage.textContent =
-            "Password must be between 8 and 64 characters.";
+        staffMessage.textContent = "Password must be between 8 and 64 characters.";
         return;
     }
 
-    const managerId = managerSelect.value;
-
     const staffData = {
-        username: username,
-        email: email,
-        password: password,
-        role: role,
+        username,
+        email,
+        password,
+        role,
         department_id: Number(departmentId),
         manager_id: managerId ? Number(managerId) : null
     };
@@ -64,11 +85,8 @@ staffForm.addEventListener("submit", async function(event) {
 
         staffMessage.textContent =
             `Account created successfully! User ID: ${result.user_id}`;
-
         staffForm.reset();
-
     } catch (error) {
-        staffMessage.textContent =
-            `Unable to create account: ${error.message}`;
+        staffMessage.textContent = `Unable to create account: ${error.message}`;
     }
 });
