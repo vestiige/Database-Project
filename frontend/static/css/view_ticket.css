@@ -1,0 +1,297 @@
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: #333;
+    background: #f5f5f5;
+}
+
+header {
+    flex: 0 0 auto;
+    padding: 16px;
+    background: #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 16px;
+    background: #eee;
+}
+
+nav a {
+    color: #333;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+nav button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #9c1f00;
+    font: inherit;
+    cursor: pointer;
+}
+
+nav button:hover {
+    text-decoration: underline;
+}
+
+main {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 18px;
+    width: 100%;
+    max-width: 1400px;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 18px 24px 24px;
+}
+
+main section {
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ddd;
+}
+
+main section h2 {
+    margin-top: 0;
+}
+
+#ticket_details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 6px 18px;
+}
+
+#ticket_details h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 8px;
+}
+
+#ticket_details p {
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+#ticket_details p:nth-of-type(5) {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+}
+
+#staff_controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px;
+}
+
+#staff_controls[hidden] {
+    display: none;
+}
+
+#staff_controls h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+}
+
+#staff_controls label[for="priority"] {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#staff_controls #priority {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+#staff_controls label[for="status"] {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#staff_controls #status {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+#staff_controls button {
+    grid-row: 4;
+    margin: 8px 0 0;
+}
+
+#ticket_messages {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+#ticket_messages h2 {
+    flex: 0 0 auto;
+}
+
+#message_status {
+    flex: 0 0 auto;
+    margin-top: 0;
+}
+
+#message_list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+}
+
+#message_list article {
+    margin-bottom: 12px;
+}
+
+.message-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.message-sender,
+.message-date {
+    margin: 0;
+}
+
+.message-date {
+    color: #888;
+    font-size: 0.9em;
+}
+
+#message_list article > p {
+    margin: 6px 0 0;
+    padding: 12px;
+    background: #f5f5f5;
+    border: 1px solid #eee;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+}
+
+select,
+textarea {
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+select {
+    min-width: 180px;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 3.2em;
+    max-height: 12em;
+    overflow-y: auto;
+    resize: none;
+}
+
+main button {
+    margin: 14px 8px 0 0;
+    padding: 8px 14px;
+    border: 1px solid #bbb;
+    background: #eee;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+main button:hover {
+    background: #ddd;
+}
+
+@media (max-width: 650px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+    }
+
+    main {
+        flex: 1 0 auto;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto minmax(300px, 1fr);
+        padding: 16px;
+    }
+
+    #ticket_messages {
+        grid-column: auto;
+        min-height: 300px;
+    }
+}
+
+@media (max-width: 500px) {
+    #ticket_details,
+    #staff_controls {
+        grid-template-columns: 1fr;
+    }
+
+    #ticket_details p:nth-of-type(5) {
+        grid-column: auto;
+    }
+
+    #staff_controls h2,
+    #staff_controls label,
+    #staff_controls select,
+    #staff_controls button {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
+#ticket_details,
+#staff_controls {
+    align-self: stretch;
+    height: auto;
+    padding: 10px 12px;
+}
+
+#staff_controls label {
+    margin: 4px 0;
+}
+
+#staff_controls button {
+    margin-top: 4px;
+}

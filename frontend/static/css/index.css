@@ -1,0 +1,43 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #333;
+    background: #f5f5f5;
+}
+
+header {
+    padding: 16px;
+    background: #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    padding: 12px 16px;
+    background: #eee;
+}
+
+nav a {
+    margin-right: 16px;
+    color: #333;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    max-width: 700px;
+    margin: 24px auto;
+    padding: 20px;
+    background: white;
+    border: 1px solid #ddd;
+}
+
+main h2 {
+    margin-top: 0;
+}

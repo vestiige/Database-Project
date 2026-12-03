@@ -14,6 +14,13 @@ const messageStatus = document.getElementById("message_status");
 
 const addManagerButton = document.getElementById("add_manager");
 
+function resizeMessageInput() {
+    messageInput.style.height = "auto";
+    messageInput.style.height = `${messageInput.scrollHeight}px`;
+}
+
+messageInput.addEventListener("input", resizeMessageInput);
+
 // Store the current ticket
 let currentTicket = null;
 
@@ -38,17 +45,24 @@ function displayMessages(messages) {
 
     messages.forEach(message => {
         const article = document.createElement("article");
-
+        
+        const messageHeader = document.createElement("div");
+        messageHeader.className = "message-header";
+        
         const sender = document.createElement("h4");
+        sender.className = "message-sender";
         sender.textContent = message.sender_username;
-
-        const dateTime = document.createElement("p");
+        
+        const dateTime = document.createElement("time");
+        dateTime.className = "message-date";
+        dateTime.dateTime = message.created_at;
         dateTime.textContent = new Date(message.created_at).toLocaleString();
-
+        
         const content = document.createElement("p");
         content.textContent = message.content;
-
-        article.append(sender, dateTime, content);
+        
+        messageHeader.append(sender, dateTime);
+        article.append(messageHeader, content);
         messageList.appendChild(article);
     });
 }
@@ -99,18 +113,13 @@ async function updateMessages() {
         return;
   
     try {
-        const wasAtBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 100);
+        const wasAtBottom = (messageList.scrollTop + messageList.clientHeight >= messageList.scrollHeight - 100);
         const messages = await apiRequest(`/api/tickets/${ticketIdFromUrl}/messages`);
         
         displayMessages(messages);
         
         if (wasAtBottom) {
-            requestAnimationFrame(() => {
-                window.scrollTo({
-                    top: document.documentElement.scrollHeight,
-                    behavior: "instant"
-                });
-            });
+            messageList.scrollTop = messageList.scrollHeight;
         }
     } catch (error) {
         console.error("Unable to refresh messages:", error);
@@ -155,6 +164,7 @@ messageForm.addEventListener("submit", async function(event) {
         );
 
         messageInput.value = "";
+        resizeMessageInput();
 
         // Reload messages from the database
         updateMessages();

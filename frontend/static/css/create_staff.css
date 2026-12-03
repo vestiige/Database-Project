@@ -1,0 +1,101 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #333;
+    background: #f5f5f5;
+}
+
+header {
+    padding: 16px;
+    background: #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 16px;
+    background: #eee;
+}
+
+nav a {
+    color: #333;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+nav button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #9c1f00;
+    font: inherit;
+    cursor: pointer;
+}
+
+nav button:hover {
+    text-decoration: underline;
+}
+
+main {
+    max-width: 500px;
+    margin: 24px auto;
+    padding: 0 20px;
+}
+
+form {
+    padding: 20px;
+    background: white;
+    border: 1px solid #ddd;
+}
+
+label {
+    display: block;
+    margin: 14px 0 6px;
+}
+
+label:first-child {
+    margin-top: 0;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    background: white;
+    color: #333;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+form br {
+    display: none;
+}
+
+form button {
+    margin: 18px 8px 0 0;
+    padding: 8px 14px;
+    border: 1px solid #bbb;
+    background: #eee;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+form button:hover {
+    background: #ddd;
+}
+
+#staff_message {
+    margin-bottom: 0;
+}
